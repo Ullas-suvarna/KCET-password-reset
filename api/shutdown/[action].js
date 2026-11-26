@@ -541,12 +541,29 @@ export default async function handler(req, res) {
           });
         }
 
-        const data = docSnap.data();
+        const isOverallShutdown = !!data.isShutdown;
+        const isStudentShutdown = isOverallShutdown
+          ? (data.isStudentShutdown !== undefined ? !!data.isStudentShutdown : true)
+          : false;
+        const isMentorShutdown = isOverallShutdown
+          ? (data.isMentorShutdown !== undefined ? !!data.isMentorShutdown : true)
+          : false;
+        const shutdownMode = isOverallShutdown ? (data.shutdownMode || 'temporary') : 'none';
+
+        // Auto-heal stale Firestore fields if isShutdown is false but sub-flags were left true
+        if (!isOverallShutdown && (data.isStudentShutdown || data.isMentorShutdown || data.shutdownMode !== 'none')) {
+          docSnap.ref.update({
+            isStudentShutdown: false,
+            isMentorShutdown: false,
+            shutdownMode: 'none',
+          }).catch((err) => console.warn('[status] auto-clean warning:', err.message));
+        }
+
         return res.status(200).json({
-          isShutdown: !!data.isShutdown,
-          shutdownMode: data.shutdownMode || (data.isShutdown ? 'temporary' : 'none'),
-          isStudentShutdown: data.isStudentShutdown !== undefined ? !!data.isStudentShutdown : !!data.isShutdown,
-          isMentorShutdown: data.isMentorShutdown !== undefined ? !!data.isMentorShutdown : !!data.isShutdown,
+          isShutdown: isOverallShutdown,
+          shutdownMode,
+          isStudentShutdown,
+          isMentorShutdown,
           isAdminShutdown: false,
           updatedAtMillis: data.updatedAtMillis || null,
           updatedBy: data.updatedBy || 'unknown',

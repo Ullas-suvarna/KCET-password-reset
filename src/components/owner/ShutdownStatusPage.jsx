@@ -93,40 +93,47 @@ export default function ShutdownStatusPage() {
             </div>
 
             {/* Portal Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* Student Portal */}
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-700">Student Portal</span>
-                  <span className={`w-2 h-2 rounded-full ${status?.isStudentShutdown ? 'bg-red-500' : 'bg-emerald-500'}`} />
-                </div>
-                <span className={`text-xs font-bold ${status?.isStudentShutdown ? 'text-red-600' : 'text-emerald-600'}`}>
-                  {status?.isStudentShutdown ? 'Offline' : 'Online'}
-                </span>
-              </div>
+            {(() => {
+              const isStudentOffline = Boolean(status?.isShutdown && status?.isStudentShutdown);
+              const isMentorOffline = Boolean(status?.isShutdown && status?.isMentorShutdown);
 
-              {/* Mentor Portal */}
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-700">Mentor Portal</span>
-                  <span className={`w-2 h-2 rounded-full ${status?.isMentorShutdown ? 'bg-red-500' : 'bg-emerald-500'}`} />
-                </div>
-                <span className={`text-xs font-bold ${status?.isMentorShutdown ? 'text-red-600' : 'text-emerald-600'}`}>
-                  {status?.isMentorShutdown ? 'Offline' : 'Online'}
-                </span>
-              </div>
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {/* Student Portal */}
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-semibold text-slate-700">Student Portal</span>
+                      <span className={`w-2 h-2 rounded-full ${isStudentOffline ? 'bg-red-500' : 'bg-emerald-500'}`} />
+                    </div>
+                    <span className={`text-xs font-bold ${isStudentOffline ? 'text-red-600' : 'text-emerald-600'}`}>
+                      {isStudentOffline ? 'Offline' : 'Online'}
+                    </span>
+                  </div>
 
-              {/* Admin Portal */}
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-slate-700">Admin Portal</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  {/* Mentor Portal */}
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-semibold text-slate-700">Mentor Portal</span>
+                      <span className={`w-2 h-2 rounded-full ${isMentorOffline ? 'bg-red-500' : 'bg-emerald-500'}`} />
+                    </div>
+                    <span className={`text-xs font-bold ${isMentorOffline ? 'text-red-600' : 'text-emerald-600'}`}>
+                      {isMentorOffline ? 'Offline' : 'Online'}
+                    </span>
+                  </div>
+
+                  {/* Admin Portal */}
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-semibold text-slate-700">Admin Portal</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    </div>
+                    <span className="text-xs font-bold text-emerald-600">
+                      Online (Always)
+                    </span>
+                  </div>
                 </div>
-                <span className="text-xs font-bold text-emerald-600">
-                  Online (Always)
-                </span>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Metadata */}
             <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 text-[11px] text-slate-500 space-y-1">
