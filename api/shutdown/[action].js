@@ -541,6 +541,7 @@ export default async function handler(req, res) {
           });
         }
 
+        const data = docSnap.data() || {};
         const isOverallShutdown = !!data.isShutdown;
         const isStudentShutdown = isOverallShutdown
           ? (data.isStudentShutdown !== undefined ? !!data.isStudentShutdown : true)
