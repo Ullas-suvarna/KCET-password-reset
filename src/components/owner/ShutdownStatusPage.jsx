@@ -140,14 +140,62 @@ export default function ShutdownStatusPage() {
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="pt-2 flex flex-col sm:flex-row gap-3">
+            {/* Latest Request Lifecycle Tracker */}
+            {status?.latestRequest && (
+              <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-2">
+                <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
+                  <span className="font-bold text-slate-700">Latest Shutdown Request</span>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                    status.latestRequest.status === 'approved'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : status.latestRequest.status === 'rejected'
+                      ? 'bg-rose-100 text-rose-800'
+                      : status.latestRequest.isSeen
+                      ? 'bg-sky-100 text-sky-800'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}>
+                    {status.latestRequest.status === 'approved'
+                      ? 'Approved'
+                      : status.latestRequest.status === 'rejected'
+                      ? 'Rejected'
+                      : status.latestRequest.isSeen
+                      ? 'Seen by Owner 👁️'
+                      : 'Sent (Pending Review) ✉️'}
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-500 space-y-1">
+                  <div className="flex justify-between">
+                    <span>Requested By:</span>
+                    <span className="font-semibold text-slate-700">{status.latestRequest.adminName || status.latestRequest.adminEmail || 'Admin'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Request Time:</span>
+                    <span className="font-mono text-slate-700">{formatTime(status.latestRequest.createdAt)}</span>
+                  </div>
+                  {status.latestRequest.seenAt && (
+                    <div className="flex justify-between text-sky-700">
+                      <span>Seen by Owner at:</span>
+                      <span className="font-mono font-medium">{formatTime(status.latestRequest.seenAt)}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Actions & Contact Owner */}
+            <div className="pt-2 flex flex-col gap-2.5">
               <Link
                 to="/owner/shutdown-recovery"
                 className="w-full text-center px-4 py-2.5 text-xs font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition"
               >
                 Go to Portal Recovery & Reactivation →
               </Link>
+              <a
+                href="mailto:ullassuvarna67@gmail.com?subject=KCET%20GenZ%20Application%20Shutdown%20Request&body=Hello%20Owner,%0A%0AAn%20administrator%20has%20requested%20shutdown%20for%20KCET%20GenZ%20Student%20and%20Mentor%20portals.%20Please%20review%20and%20approve%20the%20pending%20request%20via%20your%20approval%20email."
+                className="w-full text-center px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition"
+              >
+                ✉️ Contact Application Owner (ullassuvarna67@gmail.com)
+              </a>
             </div>
           </div>
         )}
