@@ -3,6 +3,9 @@ import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import PasswordResetCard from './components/PasswordResetCard';
 import VerifyEmailCard from './components/VerifyEmailCard';
+import ShutdownApprovalPage from './components/owner/ShutdownApprovalPage';
+import ShutdownStatusPage from './components/owner/ShutdownStatusPage';
+import ShutdownRecoveryPage from './components/owner/ShutdownRecoveryPage';
 import Footer from './components/Footer';
 
 export default function App() {
@@ -35,12 +38,10 @@ export default function App() {
   // All existing JSX is preserved exactly as-is.
   const pageLayout = (
     <div className="min-h-[100dvh] flex flex-col justify-between bg-[#F8FAFC] text-slate-800 relative selection:bg-blue-600 selection:text-white overflow-x-hidden">
-      
-      {/* 1. Ambient Background Glows */}
       {backgroundWrapper}
 
       {/* 
-        2. CLEAN EXTRACTED KG EMBLEM WATERMARK:
+        CLEAN EXTRACTED KG EMBLEM WATERMARK:
         - Only the Graduation Cap and "KG" neon emblem (zero background box/tile)
         - Seamlessly merged across the entire page
         - Displayed strictly on the Form page (READY / SUBMITTING)
@@ -81,6 +82,18 @@ export default function App() {
     </div>
   );
 
+  // Common Layout generator for Owner pages
+  const createOwnerLayout = (Component) => (
+    <div className="min-h-[100dvh] flex flex-col justify-between bg-[#F8FAFC] text-slate-800 relative selection:bg-blue-600 selection:text-white overflow-x-hidden">
+      {backgroundWrapper}
+      <Navbar />
+      <main className="flex-1 flex flex-col items-center justify-center px-3.5 py-6 sm:py-10 w-full relative z-10">
+        <Component />
+      </main>
+      <Footer />
+    </div>
+  );
+
   return (
     <Routes>
       {/* Root route: shows NO_PARAMS landing when visited without query params */}
@@ -89,7 +102,11 @@ export default function App() {
       <Route path="/reset-password" element={pageLayout} />
       {/* Verify-email route: handles ?mode=verifyEmail&oobCode=... links */}
       <Route path="/verify-email" element={verifyEmailLayout} />
+
+      {/* Owner Shutdown Workflow Routes */}
+      <Route path="/owner/shutdown-approval" element={createOwnerLayout(ShutdownApprovalPage)} />
+      <Route path="/owner/shutdown-status" element={createOwnerLayout(ShutdownStatusPage)} />
+      <Route path="/owner/shutdown-recovery" element={createOwnerLayout(ShutdownRecoveryPage)} />
     </Routes>
   );
 }
-
