@@ -202,6 +202,16 @@ export default async function handler(req, res) {
           });
         }
 
+        // Track when owner opens/views the link
+        if (!data.seenAt && data.status === 'pending') {
+          try {
+            await docRef.update({ seenAt: now });
+            data.seenAt = now;
+          } catch (e) {
+            console.warn('[validate-token] failed to record seenAt:', e.message);
+          }
+        }
+
         if (data.status !== 'pending') {
           return res.status(200).json({
             valid: false,
@@ -477,6 +487,47 @@ export default async function handler(req, res) {
         const db = getAdminFirestore();
         const docSnap = await db.collection('admin_config').doc('system_status').get();
 
+        let latestRequest = null;
+        try {
+          const reqSnap = await db
+            .collection(SHUTDOWN_REQUESTS_COLLECTION)
+            .orderBy('createdAt', 'desc')
+            .limit(1)
+            .get();
+          if (!reqSnap.empty) {
+            const rData = reqSnap.docs[0].data();
+            const isSeen = !!rData.seenAt;
+            let displayLifecycle = 'pending_review';
+            if (rData.status === 'approved') {
+              displayLifecycle = 'approved';
+            } else if (rData.status === 'rejected') {
+              displayLifecycle = 'rejected';
+            } else if (rData.status === 'expired') {
+              displayLifecycle = 'expired';
+            } else if (isSeen) {
+              displayLifecycle = 'seen';
+            } else {
+              displayLifecycle = 'sent';
+            }
+
+            latestRequest = {
+              requestId: rData.requestId,
+              status: rData.status,
+              displayLifecycle, // 'sent' | 'seen' | 'approved' | 'rejected' | 'expired'
+              isSeen,
+              seenAt: rData.seenAt || null,
+              createdAt: rData.createdAt,
+              adminName: rData.adminName,
+              adminEmail: rData.adminEmail,
+              shutdownMode: rData.shutdownMode,
+              approvedAt: rData.approvedAt || null,
+              rejectedAt: rData.rejectedAt || null,
+            };
+          }
+        } catch (reqErr) {
+          console.warn('[shutdown-router/status] latestRequest query warning:', reqErr.message);
+        }
+
         if (!docSnap.exists) {
           return res.status(200).json({
             isShutdown: false,
@@ -486,6 +537,7 @@ export default async function handler(req, res) {
             isAdminShutdown: false,
             updatedAtMillis: Date.now(),
             updatedBy: 'system_default',
+            latestRequest,
           });
         }
 
@@ -499,6 +551,7 @@ export default async function handler(req, res) {
           updatedAtMillis: data.updatedAtMillis || null,
           updatedBy: data.updatedBy || 'unknown',
           lastRequestId: data.lastRequestId || null,
+          latestRequest,
         });
       } catch (err) {
         console.error('[shutdown-router/status] Error:', err);
